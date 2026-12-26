@@ -20,3 +20,9 @@ export function dayRange(date: string) {
   end.setDate(end.getDate() + 1)
   return { from: start.toISOString(), to: end.toISOString() }
 }
+
+// "just now", "5 min ago"
+export function minutesAgo(iso: string) {
+  const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000)
+  return minutes < 1 ? 'just now' : `${minutes} min ago`
+}

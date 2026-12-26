@@ -61,3 +61,41 @@ export type RestaurantTable = {
   status: TableStatus
   upcoming: Reservation | null
 }
+
+export type OrderStatus = 'SENT' | 'COOKING' | 'READY' | 'SERVED' | 'PAID' | 'CANCELLED'
+
+export type OrderItem = {
+  id: number
+  menuItemId: number
+  quantity: number
+  priceAtOrder: string
+  note: string | null
+  menuItem: { name: string }
+}
+
+export type Order = {
+  id: number
+  tableId: number | null
+  status: OrderStatus
+  createdAt: string
+  chargeable: boolean
+  cancelReason: string | null
+  cancelledAt: string | null
+  table: { number: number } | null
+  createdBy: { name: string | null; email: string }
+  items: OrderItem[]
+}
+
+// "Table 3" or "Takeaway"
+export function orderPlace(order: Order) {
+  return order.table ? `Table ${order.table.number}` : 'Takeaway'
+}
+
+// Adds up in cents (whole numbers), so 0.1 + 0.2 problems can't happen.
+export function orderTotal(order: Pick<Order, 'items'>) {
+  const cents = order.items.reduce(
+    (sum, line) => sum + Math.round(Number(line.priceAtOrder) * 100) * line.quantity,
+    0,
+  )
+  return cents / 100
+}
