@@ -90,6 +90,23 @@ tablesRouter.post("/:id/free", async (req, res) => {
     res.status(404).json({ error: "Table not found" });
     return;
   }
+
+  // Don't let a bill disappear: orders still cooking, or served/charged but not paid.
+  const open = await prisma.order.count({
+    where: {
+      tableId: id,
+      paymentId: null,
+      OR: [
+        { status: { in: ["SENT", "COOKING", "READY", "SERVED"] } },
+        { status: "CANCELLED", chargeable: true },
+      ],
+    },
+  });
+  if (open > 0) {
+    res.status(409).json({ error: `Table ${table.number} has open or unpaid orders. Take payment first.` });
+    return;
+  }
+
   res.json(await prisma.restaurantTable.update({ where: { id }, data: { isOccupied: false } }));
 });
 
