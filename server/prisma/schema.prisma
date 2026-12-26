@@ -11,3 +11,20 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// Staff roles: what each person is allowed to do.
+enum Role {
+  ADMIN
+  CASHIER
+  KITCHEN
+}
+
+// People allowed to log in. Google tells us the email; this table gives the role.
+model Staff {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  role      Role
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}

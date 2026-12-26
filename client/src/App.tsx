@@ -1,31 +1,62 @@
-import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import './App.css'
+import { useAuth } from './auth.tsx'
+import { Layout } from './components/Layout.tsx'
+import { RequireRole } from './components/RequireRole.tsx'
+import { LoginPage } from './pages/LoginPage.tsx'
+import { CashierPage, KitchenPage } from './pages/PlaceholderPages.tsx'
+import { StaffPage } from './pages/StaffPage.tsx'
 
-type Health = { server: string; database: string }
+// After login, send each person to their own start page.
+function HomeRedirect() {
+  const { staff } = useAuth()
+  if (staff?.role === 'CASHIER') return <Navigate to="/cashier" replace />
+  if (staff?.role === 'KITCHEN') return <Navigate to="/kitchen" replace />
+  return <Navigate to="/admin/staff" replace />
+}
 
 function App() {
-  const [health, setHealth] = useState<Health | null>(null)
-  const [error, setError] = useState(false)
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data: Health) => setHealth(data))
-      .catch(() => setError(true))
-  }, [])
-
   return (
-    <main className="health">
-      <h1>Restaurant Management</h1>
-      {error && <p>❌ Cannot reach the server</p>}
-      {!error && !health && <p>Checking…</p>}
-      {health && (
-        <ul>
-          <li>{health.server === 'ok' ? '✅' : '❌'} Server running</li>
-          <li>{health.database === 'ok' ? '✅' : '❌'} Database connected</li>
-        </ul>
-      )}
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+
+      {/* Everything below needs a login. roles={[]} means admins only. */}
+      <Route
+        element={
+          <RequireRole roles={['CASHIER', 'KITCHEN']}>
+            <Layout />
+          </RequireRole>
+        }
+      >
+        <Route index element={<HomeRedirect />} />
+        <Route
+          path="cashier"
+          element={
+            <RequireRole roles={['CASHIER']}>
+              <CashierPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="kitchen"
+          element={
+            <RequireRole roles={['KITCHEN']}>
+              <KitchenPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/staff"
+          element={
+            <RequireRole roles={[]}>
+              <StaffPage />
+            </RequireRole>
+          }
+        />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
 
