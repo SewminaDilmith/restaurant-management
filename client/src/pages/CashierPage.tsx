@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api.ts'
+import { Bills } from '../components/Bills.tsx'
 import { LowStockBanner } from '../components/LowStockBanner.tsx'
 import { useLiveUpdates } from '../live.ts'
 import { formatLKR } from '../money.ts'
 import { minutesAgo } from '../time.ts'
 import { CATEGORIES, isOrderable, orderPlace, orderTotal } from '../types.ts'
-import type { MenuItem, Order, RestaurantTable } from '../types.ts'
+import type { Bill, MenuItem, Order, RestaurantTable } from '../types.ts'
 
 type CartLine = { menuItemId: number; name: string; price: string; quantity: number; note: string }
 
@@ -13,6 +14,7 @@ export function CashierPage() {
   const [menu, setMenu] = useState<MenuItem[]>([])
   const [tables, setTables] = useState<RestaurantTable[]>([])
   const [orders, setOrders] = useState<Order[]>([])
+  const [bills, setBills] = useState<Bill[]>([])
   const [error, setError] = useState<string | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const reload = useCallback(() => setRefreshKey((k) => k + 1), [])
@@ -22,11 +24,13 @@ export function CashierPage() {
       api<MenuItem[]>('/api/menu'),
       api<RestaurantTable[]>('/api/tables'),
       api<Order[]>('/api/orders?status=SENT,COOKING,READY,SERVED'),
+      api<Bill[]>('/api/payments/bills'),
     ])
-      .then(([m, t, o]) => {
+      .then(([m, t, o, b]) => {
         setMenu(m)
         setTables(t)
         setOrders(o)
+        setBills(b)
       })
       .catch((err: Error) => setError(err.message))
   }, [refreshKey])
@@ -43,6 +47,9 @@ export function CashierPage() {
 
       <h3>Open orders</h3>
       <OpenOrders orders={orders} onChanged={reload} onError={setError} />
+
+      <h3>Bills</h3>
+      <Bills bills={bills} onPaid={reload} />
     </>
   )
 }

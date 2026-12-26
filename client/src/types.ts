@@ -99,3 +99,28 @@ export function orderTotal(order: Pick<Order, 'items'>) {
   )
   return cents / 100
 }
+
+export type PaymentMethod = 'CASH' | 'CARD'
+
+// A bill waiting to be paid: a whole table, or one takeaway order.
+export type Bill = {
+  tableId: number | null
+  tableNumber: number | null
+  orderId: number | null
+  orders: Omit<Order, 'createdBy'>[]
+  total: string
+  inKitchen: number // orders still SENT/COOKING/READY: must be finished first
+}
+
+export type Payment = {
+  id: number
+  tableId: number | null
+  method: PaymentMethod
+  total: string
+  cashGiven: string | null
+  change: string | null
+  createdAt: string
+  table: { number: number } | null
+  takenBy: { name: string | null; email: string }
+  orders: Omit<Order, 'createdBy'>[]
+}

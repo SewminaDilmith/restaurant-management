@@ -308,3 +308,53 @@ button:disabled {
     box-shadow: 0 0 0 6px #93c5fd;
   }
 }
+
+/* Bills and receipts */
+.bill-lines {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.bill-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.15rem 0;
+}
+
+.bill-lines.totals {
+  border-top: 1px dashed #9ca3af;
+  padding-top: 0.4rem;
+}
+
+.receipt {
+  max-width: 360px;
+  padding: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+}
+
+/* When printing, show only the receipt */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt,
+  .receipt * {
+    visibility: visible;
+  }
+
+  .receipt {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: none;
+  }
+
+  .no-print {
+    display: none;
+  }
+}

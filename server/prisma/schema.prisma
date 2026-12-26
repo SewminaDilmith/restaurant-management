@@ -30,6 +30,7 @@ model Staff {
 
   ordersTaken     Order[] @relation("OrderCreatedBy")
   ordersCancelled Order[] @relation("OrderCancelledBy")
+  paymentsTaken   Payment[]
 }
 
 // Menu sections. A fixed list keeps things simple.
@@ -67,6 +68,7 @@ model RestaurantTable {
   createdAt    DateTime      @default(now())
   reservations Reservation[]
   orders       Order[]
+  payments     Payment[]
 }
 
 enum ReservationStatus {
@@ -122,7 +124,34 @@ model Order {
 
   items OrderItem[]
 
+  // Set when the bill is paid. Cancelled-but-charged orders get it too.
+  payment   Payment? @relation(fields: [paymentId], references: [id])
+  paymentId Int?
+
   @@index([status])
+  @@index([paymentId])
+}
+
+enum PaymentMethod {
+  CASH
+  CARD // paid on the restaurant's own card machine; we only record it
+}
+
+// One paid bill: a whole table, or one takeaway order.
+model Payment {
+  id        Int              @id @default(autoincrement())
+  table     RestaurantTable? @relation(fields: [tableId], references: [id])
+  tableId   Int? // empty = takeaway
+  method    PaymentMethod
+  total     Decimal          @db.Decimal(10, 2)
+  cashGiven Decimal?         @db.Decimal(10, 2) // cash only
+  change    Decimal?         @db.Decimal(10, 2) // cash only
+  takenBy   Staff            @relation(fields: [takenById], references: [id])
+  takenById Int
+  createdAt DateTime         @default(now())
+  orders    Order[]
+
+  @@index([createdAt])
 }
 
 model OrderItem {

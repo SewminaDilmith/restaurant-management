@@ -11,6 +11,7 @@ import { attachLiveUpdates } from "./live.js";
 import { authRouter } from "./routes/auth.js";
 import { menuRouter } from "./routes/menu.js";
 import { ordersRouter } from "./routes/orders.js";
+import { paymentsRouter } from "./routes/payments.js";
 import { reservationsRouter } from "./routes/reservations.js";
 import { staffRouter } from "./routes/staff.js";
 import { tablesRouter } from "./routes/tables.js";
@@ -37,6 +38,7 @@ app.use("/api/menu", menuRouter);
 app.use("/api/tables", tablesRouter);
 app.use("/api/reservations", reservationsRouter);
 app.use("/api/orders", ordersRouter);
+app.use("/api/payments", paymentsRouter);
 
 // Unknown API URLs get a JSON 404 instead of the React page.
 app.use("/api", (_req, res) => {
