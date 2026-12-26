@@ -1,13 +1,79 @@
-.health {
-  max-width: 480px;
-  margin: 4rem auto;
+/* Login page */
+.login {
+  max-width: 360px;
+  margin: 6rem auto;
   padding: 0 1rem;
-  font-family: system-ui, sans-serif;
+  text-align: center;
 }
 
-.health ul {
-  list-style: none;
-  padding: 0;
-  font-size: 1.2rem;
-  line-height: 2;
+.login > div {
+  display: flex;
+  justify-content: center;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #1f2937;
+  color: white;
+  flex-wrap: wrap;
+}
+
+.topbar nav {
+  display: flex;
+  gap: 1rem;
+  flex: 1;
+}
+
+.topbar nav a {
+  color: #d1d5db;
+  text-decoration: none;
+}
+
+.topbar nav a.active {
+  color: white;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.topbar .who {
+  color: #d1d5db;
+  font-size: 0.9rem;
+}
+
+/* Page content */
+.page {
+  max-width: 900px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.error {
+  color: #b91c1c;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+tr.inactive td {
+  color: #9ca3af;
 }
