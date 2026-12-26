@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import './App.css'
 import { useAuth } from './auth.tsx'
@@ -9,6 +10,10 @@ import { CashierPage } from './pages/CashierPage.tsx'
 import { KitchenPage } from './pages/KitchenPage.tsx'
 import { StaffPage } from './pages/StaffPage.tsx'
 import { TablesPage } from './pages/TablesPage.tsx'
+
+// The summary page uses a big chart library, so it's only downloaded when opened
+// ("lazy loading"). The other pages stay small and fast.
+const SummaryPage = lazy(() => import('./pages/SummaryPage.tsx').then((m) => ({ default: m.SummaryPage })))
 
 // After login, send each person to their own start page.
 function HomeRedirect() {
@@ -61,6 +66,16 @@ function App() {
           element={
             <RequireRole roles={['CASHIER', 'KITCHEN']}>
               <MenuPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="summary"
+          element={
+            <RequireRole roles={['CASHIER']}>
+              <Suspense fallback={<p>Loading…</p>}>
+                <SummaryPage />
+              </Suspense>
             </RequireRole>
           }
         />

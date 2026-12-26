@@ -8,6 +8,7 @@ const LINKS: { to: string; label: string; roles: Role[] }[] = [
   { to: '/tables', label: 'Tables', roles: ['CASHIER'] },
   { to: '/kitchen', label: 'Kitchen', roles: ['KITCHEN'] },
   { to: '/menu', label: 'Menu', roles: ['CASHIER', 'KITCHEN'] },
+  { to: '/summary', label: 'Summary', roles: ['CASHIER'] },
   { to: '/admin/staff', label: 'Staff', roles: [] },
 ]
 

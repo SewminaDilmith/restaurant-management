@@ -14,6 +14,7 @@ import { ordersRouter } from "./routes/orders.js";
 import { paymentsRouter } from "./routes/payments.js";
 import { reservationsRouter } from "./routes/reservations.js";
 import { staffRouter } from "./routes/staff.js";
+import { summaryRouter } from "./routes/summary.js";
 import { tablesRouter } from "./routes/tables.js";
 
 const app = express();
@@ -39,6 +40,7 @@ app.use("/api/tables", tablesRouter);
 app.use("/api/reservations", reservationsRouter);
 app.use("/api/orders", ordersRouter);
 app.use("/api/payments", paymentsRouter);
+app.use("/api/summary", summaryRouter);
 
 // Unknown API URLs get a JSON 404 instead of the React page.
 app.use("/api", (_req, res) => {
