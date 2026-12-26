@@ -28,3 +28,26 @@ model Staff {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 }
+
+// Menu sections. A fixed list keeps things simple.
+enum Category {
+  STARTER
+  MAIN
+  DESSERT
+  DRINK
+}
+
+// Food and drinks we sell. Items are switched off, never deleted,
+// so old orders can still point to them.
+model MenuItem {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  category    Category
+  price       Decimal  @db.Decimal(10, 2) // money: never use floats
+  stock       Int      @default(0) // portions left
+  lowStockAt  Int      @default(5) // warn when stock is at or below this
+  isAvailable Boolean  @default(true) // manual on/off switch
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

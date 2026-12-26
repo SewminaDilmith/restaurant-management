@@ -7,6 +7,7 @@ import { ensureFirstAdmin } from "./auth.js";
 import { config } from "./config.js";
 import { prisma } from "./db.js";
 import { authRouter } from "./routes/auth.js";
+import { menuRouter } from "./routes/menu.js";
 import { staffRouter } from "./routes/staff.js";
 
 const app = express();
@@ -27,6 +28,7 @@ app.get("/api/health", async (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/staff", staffRouter);
+app.use("/api/menu", menuRouter);
 
 // Unknown API URLs get a JSON 404 instead of the React page.
 app.use("/api", (_req, res) => {

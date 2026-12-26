@@ -6,6 +6,7 @@ import type { Role } from '../types.ts'
 const LINKS: { to: string; label: string; roles: Role[] }[] = [
   { to: '/cashier', label: 'Cashier', roles: ['CASHIER'] },
   { to: '/kitchen', label: 'Kitchen', roles: ['KITCHEN'] },
+  { to: '/menu', label: 'Menu', roles: ['CASHIER', 'KITCHEN'] },
   { to: '/admin/staff', label: 'Staff', roles: [] },
 ]
 
