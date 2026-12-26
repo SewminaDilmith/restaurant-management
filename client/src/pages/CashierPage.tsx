@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api.ts'
+import { LowStockBanner } from '../components/LowStockBanner.tsx'
+import { useLiveUpdates } from '../live.ts'
 import { formatLKR } from '../money.ts'
 import { minutesAgo } from '../time.ts'
 import { CATEGORIES, isOrderable, orderPlace, orderTotal } from '../types.ts'
@@ -29,15 +31,13 @@ export function CashierPage() {
       .catch((err: Error) => setError(err.message))
   }, [refreshKey])
 
-  // Check for kitchen updates every 10 seconds (step 6 will make this instant).
-  useEffect(() => {
-    const timer = setInterval(reload, 10_000)
-    return () => clearInterval(timer)
-  }, [reload])
+  // Reload as soon as the kitchen moves an order or stock changes.
+  useLiveUpdates(['orders', 'menu'], reload)
 
   return (
     <>
       <h2>New order</h2>
+      <LowStockBanner items={menu} />
       {error && <p className="error">{error}</p>}
       <NewOrder menu={menu} tables={tables} onSent={reload} />
 

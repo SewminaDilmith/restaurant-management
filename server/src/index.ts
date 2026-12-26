@@ -7,6 +7,7 @@ import { ensureFirstAdmin } from "./auth.js";
 import { config } from "./config.js";
 import { prisma } from "./db.js";
 import { HttpError } from "./httpError.js";
+import { attachLiveUpdates } from "./live.js";
 import { authRouter } from "./routes/auth.js";
 import { menuRouter } from "./routes/menu.js";
 import { ordersRouter } from "./routes/orders.js";
@@ -69,6 +70,7 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
 
 await ensureFirstAdmin();
 
-app.listen(config.port, () => {
+const server = app.listen(config.port, () => {
   console.log(`Server running on http://localhost:${config.port}`);
 });
+attachLiveUpdates(server);

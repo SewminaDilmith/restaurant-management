@@ -297,3 +297,14 @@ button:disabled {
   color: #b45309;
   font-weight: 600;
 }
+
+/* Kitchen: a new order flashes briefly when it arrives */
+.order-card.fresh {
+  animation: flash 1s ease-in-out 3;
+}
+
+@keyframes flash {
+  50% {
+    box-shadow: 0 0 0 6px #93c5fd;
+  }
+}
