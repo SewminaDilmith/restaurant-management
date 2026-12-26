@@ -1,0 +1,404 @@
+/* Login page */
+.login {
+  max-width: 360px;
+  margin: 6rem auto;
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.login > div {
+  display: flex;
+  justify-content: center;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #1f2937;
+  color: white;
+  flex-wrap: wrap;
+}
+
+.topbar nav {
+  display: flex;
+  gap: 1rem;
+  flex: 1;
+}
+
+.topbar nav a {
+  color: #d1d5db;
+  text-decoration: none;
+}
+
+.topbar nav a.active {
+  color: white;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.topbar .who {
+  color: #d1d5db;
+  font-size: 0.9rem;
+}
+
+/* Page content */
+.page {
+  max-width: 900px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.error {
+  color: #b91c1c;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+tr.inactive td {
+  color: #9ca3af;
+}
+
+/* Menu page */
+h3 {
+  margin-top: 1.5rem;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+input.small {
+  width: 7rem;
+}
+
+input.tiny {
+  width: 4rem;
+}
+
+.banner {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+.banner.warning {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.badge.ok {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge.low {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge.soldout {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge.off {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+/* Tables page */
+.table-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.table-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 2px solid;
+  background: white;
+}
+
+.table-card.free {
+  border-color: #10b981;
+}
+
+.table-card.reserved {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.table-card.occupied {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+.table-number {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.table-card button {
+  margin-top: auto;
+}
+
+.success {
+  color: #047857;
+}
+
+/* Orders (cashier + kitchen) */
+button.primary {
+  background: #2563eb;
+  color: white;
+  border: 1px solid #1d4ed8;
+  border-radius: 6px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.order-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .order-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.5rem;
+}
+
+.menu-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  text-align: left;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cart {
+  position: sticky;
+  top: 1rem;
+  padding: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+}
+
+.cart-line {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.cart-line .row,
+.order-card .row {
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.3rem;
+}
+
+.cart-line input {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.order-card {
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 2px solid #d1d5db;
+  background: white;
+}
+
+.order-card ul {
+  padding-left: 1.2rem;
+  margin: 0.5rem 0;
+}
+
+.order-card.status-sent {
+  border-color: #3b82f6;
+}
+
+.order-card.status-cooking {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.order-card.status-ready {
+  border-color: #10b981;
+  background: #ecfdf5;
+}
+
+.order-card.status-cancelled {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.note {
+  color: #b45309;
+  font-weight: 600;
+}
+
+/* Kitchen: a new order flashes briefly when it arrives */
+.order-card.fresh {
+  animation: flash 1s ease-in-out 3;
+}
+
+@keyframes flash {
+  50% {
+    box-shadow: 0 0 0 6px #93c5fd;
+  }
+}
+
+/* Bills and receipts */
+.bill-lines {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.bill-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.15rem 0;
+}
+
+.bill-lines.totals {
+  border-top: 1px dashed #9ca3af;
+  padding-top: 0.4rem;
+}
+
+.receipt {
+  max-width: 360px;
+  padding: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+}
+
+/* When printing, show only the receipt */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt,
+  .receipt * {
+    visibility: visible;
+  }
+
+  .receipt {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: none;
+  }
+
+  .no-print {
+    display: none;
+  }
+}
+
+/* Summary page */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.stat,
+.chart-card {
+  padding: 0.75rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+}
+
+.stat-value {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.chart-card h3 {
+  margin-top: 0;
+}
+
+.chart-card.wide {
+  grid-column: 1 / -1;
+}
+
+.page-title {
+  align-items: center;
+}

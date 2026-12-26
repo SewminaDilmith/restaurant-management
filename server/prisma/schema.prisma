@@ -1,0 +1,184 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Staff roles: what each person is allowed to do.
+enum Role {
+  ADMIN
+  CASHIER
+  KITCHEN
+}
+
+// People allowed to log in. Google tells us the email; this table gives the role.
+model Staff {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  role      Role
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  ordersTaken     Order[] @relation("OrderCreatedBy")
+  ordersCancelled Order[] @relation("OrderCancelledBy")
+  paymentsTaken   Payment[]
+  daysClosed      DayClose[]
+}
+
+// Menu sections. A fixed list keeps things simple.
+enum Category {
+  STARTER
+  MAIN
+  DESSERT
+  DRINK
+}
+
+// Food and drinks we sell. Items are switched off, never deleted,
+// so old orders can still point to them.
+model MenuItem {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  category    Category
+  price       Decimal  @db.Decimal(10, 2) // money: never use floats
+  stock       Int      @default(0) // portions left
+  lowStockAt  Int      @default(5) // warn when stock is at or below this
+  isAvailable Boolean  @default(true) // manual on/off switch
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orderItems  OrderItem[]
+}
+
+// A dining table. "Occupied" is set by staff; "Reserved" is worked out
+// from bookings, so it can never go out of date.
+model RestaurantTable {
+  id           Int           @id @default(autoincrement())
+  number       Int           @unique
+  seats        Int
+  isOccupied   Boolean       @default(false)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  reservations Reservation[]
+  orders       Order[]
+  payments     Payment[]
+}
+
+enum ReservationStatus {
+  BOOKED // waiting for the guest
+  SEATED // guest arrived and sat down
+  CANCELLED
+  NO_SHOW
+}
+
+model Reservation {
+  id           Int               @id @default(autoincrement())
+  table        RestaurantTable   @relation(fields: [tableId], references: [id])
+  tableId      Int
+  customerName String
+  phone        String
+  partySize    Int
+  startsAt     DateTime // stored in UTC, shown in local time
+  durationMin  Int               @default(90)
+  status       ReservationStatus @default(BOOKED)
+  createdAt    DateTime          @default(now())
+
+  @@index([tableId, startsAt])
+}
+
+// SENT -> COOKING -> READY -> SERVED -> PAID, or CANCELLED.
+// The server only allows these moves (see routes/orders.ts).
+enum OrderStatus {
+  SENT
+  COOKING
+  READY
+  SERVED
+  PAID
+  CANCELLED
+}
+
+model Order {
+  id          Int              @id @default(autoincrement())
+  table       RestaurantTable? @relation(fields: [tableId], references: [id])
+  tableId     Int? // empty = takeaway
+  status      OrderStatus      @default(SENT)
+  createdBy   Staff            @relation("OrderCreatedBy", fields: [createdById], references: [id])
+  createdById Int
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  // Should this order be on the bill? Cancelled before cooking: no.
+  // Cancelled after cooking started: yes (the food was made, stock not returned).
+  chargeable    Boolean   @default(true)
+  cancelReason  String?
+  cancelledAt   DateTime?
+  cancelledBy   Staff?    @relation("OrderCancelledBy", fields: [cancelledById], references: [id])
+  cancelledById Int?
+
+  items OrderItem[]
+
+  // Set when the bill is paid. Cancelled-but-charged orders get it too.
+  payment   Payment? @relation(fields: [paymentId], references: [id])
+  paymentId Int?
+
+  @@index([status])
+  @@index([paymentId])
+}
+
+enum PaymentMethod {
+  CASH
+  CARD // paid on the restaurant's own card machine; we only record it
+}
+
+// One paid bill: a whole table, or one takeaway order.
+model Payment {
+  id        Int              @id @default(autoincrement())
+  table     RestaurantTable? @relation(fields: [tableId], references: [id])
+  tableId   Int? // empty = takeaway
+  method    PaymentMethod
+  total     Decimal          @db.Decimal(10, 2)
+  cashGiven Decimal?         @db.Decimal(10, 2) // cash only
+  change    Decimal?         @db.Decimal(10, 2) // cash only
+  takenBy   Staff            @relation(fields: [takenById], references: [id])
+  takenById Int
+  createdAt DateTime         @default(now())
+  orders    Order[]
+
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id           Int      @id @default(autoincrement())
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId      Int
+  menuItem     MenuItem @relation(fields: [menuItemId], references: [id])
+  menuItemId   Int
+  quantity     Int
+  priceAtOrder Decimal  @db.Decimal(10, 2) // copied from the menu, so later price changes don't change old bills
+  note         String? // e.g. "no onions"
+}
+
+// End of day: the cashier counts the cash drawer and the app compares it
+// with the cash payments it recorded. Totals are saved as they were at closing.
+model DayClose {
+  id           Int      @id @default(autoincrement())
+  day          String   @unique // local date, e.g. "2026-12-26"; one close per day
+  fromTime     DateTime // start of that local day, in UTC
+  toTime       DateTime // end of that local day, in UTC
+  totalSales   Decimal  @db.Decimal(10, 2)
+  billCount    Int
+  cashExpected Decimal  @db.Decimal(10, 2) // cash payments the app recorded
+  cashCounted  Decimal  @db.Decimal(10, 2) // what the cashier counted in the drawer
+  difference   Decimal  @db.Decimal(10, 2) // counted - expected (negative = short)
+  closedBy     Staff    @relation(fields: [closedById], references: [id])
+  closedById   Int
+  closedAt     DateTime @default(now())
+}
