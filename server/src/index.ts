@@ -9,6 +9,7 @@ import { prisma } from "./db.js";
 import { HttpError } from "./httpError.js";
 import { authRouter } from "./routes/auth.js";
 import { menuRouter } from "./routes/menu.js";
+import { ordersRouter } from "./routes/orders.js";
 import { reservationsRouter } from "./routes/reservations.js";
 import { staffRouter } from "./routes/staff.js";
 import { tablesRouter } from "./routes/tables.js";
@@ -34,6 +35,7 @@ app.use("/api/staff", staffRouter);
 app.use("/api/menu", menuRouter);
 app.use("/api/tables", tablesRouter);
 app.use("/api/reservations", reservationsRouter);
+app.use("/api/orders", ordersRouter);
 
 // Unknown API URLs get a JSON 404 instead of the React page.
 app.use("/api", (_req, res) => {

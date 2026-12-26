@@ -27,6 +27,9 @@ model Staff {
   role      Role
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
+
+  ordersTaken     Order[] @relation("OrderCreatedBy")
+  ordersCancelled Order[] @relation("OrderCancelledBy")
 }
 
 // Menu sections. A fixed list keeps things simple.
@@ -50,6 +53,7 @@ model MenuItem {
   isAvailable Boolean  @default(true) // manual on/off switch
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  orderItems  OrderItem[]
 }
 
 // A dining table. "Occupied" is set by staff; "Reserved" is worked out
@@ -62,6 +66,7 @@ model RestaurantTable {
   isActive     Boolean       @default(true)
   createdAt    DateTime      @default(now())
   reservations Reservation[]
+  orders       Order[]
 }
 
 enum ReservationStatus {
@@ -84,4 +89,49 @@ model Reservation {
   createdAt    DateTime          @default(now())
 
   @@index([tableId, startsAt])
+}
+
+// SENT -> COOKING -> READY -> SERVED -> PAID, or CANCELLED.
+// The server only allows these moves (see routes/orders.ts).
+enum OrderStatus {
+  SENT
+  COOKING
+  READY
+  SERVED
+  PAID
+  CANCELLED
+}
+
+model Order {
+  id          Int              @id @default(autoincrement())
+  table       RestaurantTable? @relation(fields: [tableId], references: [id])
+  tableId     Int? // empty = takeaway
+  status      OrderStatus      @default(SENT)
+  createdBy   Staff            @relation("OrderCreatedBy", fields: [createdById], references: [id])
+  createdById Int
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  // Should this order be on the bill? Cancelled before cooking: no.
+  // Cancelled after cooking started: yes (the food was made, stock not returned).
+  chargeable    Boolean   @default(true)
+  cancelReason  String?
+  cancelledAt   DateTime?
+  cancelledBy   Staff?    @relation("OrderCancelledBy", fields: [cancelledById], references: [id])
+  cancelledById Int?
+
+  items OrderItem[]
+
+  @@index([status])
+}
+
+model OrderItem {
+  id           Int      @id @default(autoincrement())
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId      Int
+  menuItem     MenuItem @relation(fields: [menuItemId], references: [id])
+  menuItemId   Int
+  quantity     Int
+  priceAtOrder Decimal  @db.Decimal(10, 2) // copied from the menu, so later price changes don't change old bills
+  note         String? // e.g. "no onions"
 }
