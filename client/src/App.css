@@ -77,3 +77,65 @@ td {
 tr.inactive td {
   color: #9ca3af;
 }
+
+/* Menu page */
+h3 {
+  margin-top: 1.5rem;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+input.small {
+  width: 7rem;
+}
+
+input.tiny {
+  width: 4rem;
+}
+
+.banner {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+.banner.warning {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.badge.ok {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge.low {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge.soldout {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge.off {
+  background: #e5e7eb;
+  color: #374151;
+}

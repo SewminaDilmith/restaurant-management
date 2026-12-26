@@ -4,6 +4,7 @@ import { useAuth } from './auth.tsx'
 import { Layout } from './components/Layout.tsx'
 import { RequireRole } from './components/RequireRole.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
+import { MenuPage } from './pages/MenuPage.tsx'
 import { CashierPage, KitchenPage } from './pages/PlaceholderPages.tsx'
 import { StaffPage } from './pages/StaffPage.tsx'
 
@@ -42,6 +43,14 @@ function App() {
           element={
             <RequireRole roles={['KITCHEN']}>
               <KitchenPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="menu"
+          element={
+            <RequireRole roles={['CASHIER', 'KITCHEN']}>
+              <MenuPage />
             </RequireRole>
           }
         />
