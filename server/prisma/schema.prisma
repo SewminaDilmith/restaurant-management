@@ -51,3 +51,37 @@ model MenuItem {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+// A dining table. "Occupied" is set by staff; "Reserved" is worked out
+// from bookings, so it can never go out of date.
+model RestaurantTable {
+  id           Int           @id @default(autoincrement())
+  number       Int           @unique
+  seats        Int
+  isOccupied   Boolean       @default(false)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  reservations Reservation[]
+}
+
+enum ReservationStatus {
+  BOOKED // waiting for the guest
+  SEATED // guest arrived and sat down
+  CANCELLED
+  NO_SHOW
+}
+
+model Reservation {
+  id           Int               @id @default(autoincrement())
+  table        RestaurantTable   @relation(fields: [tableId], references: [id])
+  tableId      Int
+  customerName String
+  phone        String
+  partySize    Int
+  startsAt     DateTime // stored in UTC, shown in local time
+  durationMin  Int               @default(90)
+  status       ReservationStatus @default(BOOKED)
+  createdAt    DateTime          @default(now())
+
+  @@index([tableId, startsAt])
+}
