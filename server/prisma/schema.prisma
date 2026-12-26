@@ -31,6 +31,7 @@ model Staff {
   ordersTaken     Order[] @relation("OrderCreatedBy")
   ordersCancelled Order[] @relation("OrderCancelledBy")
   paymentsTaken   Payment[]
+  daysClosed      DayClose[]
 }
 
 // Menu sections. A fixed list keeps things simple.
@@ -163,4 +164,21 @@ model OrderItem {
   quantity     Int
   priceAtOrder Decimal  @db.Decimal(10, 2) // copied from the menu, so later price changes don't change old bills
   note         String? // e.g. "no onions"
+}
+
+// End of day: the cashier counts the cash drawer and the app compares it
+// with the cash payments it recorded. Totals are saved as they were at closing.
+model DayClose {
+  id           Int      @id @default(autoincrement())
+  day          String   @unique // local date, e.g. "2026-12-26"; one close per day
+  fromTime     DateTime // start of that local day, in UTC
+  toTime       DateTime // end of that local day, in UTC
+  totalSales   Decimal  @db.Decimal(10, 2)
+  billCount    Int
+  cashExpected Decimal  @db.Decimal(10, 2) // cash payments the app recorded
+  cashCounted  Decimal  @db.Decimal(10, 2) // what the cashier counted in the drawer
+  difference   Decimal  @db.Decimal(10, 2) // counted - expected (negative = short)
+  closedBy     Staff    @relation(fields: [closedById], references: [id])
+  closedById   Int
+  closedAt     DateTime @default(now())
 }

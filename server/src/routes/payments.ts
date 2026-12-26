@@ -5,6 +5,7 @@ import { prisma } from "../db.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { HttpError } from "../httpError.js";
 import { broadcast } from "../live.js";
+import { centsOf, fromCents, toCents } from "../money.js";
 
 // Payments are only RECORDED here. Cash is counted by the cashier and cards are
 // paid on the restaurant's own card machine. No real money passes through this app.
@@ -30,22 +31,12 @@ const billDetails = {
 
 type BillOrder = Prisma.OrderGetPayload<{ include: typeof billDetails }>;
 
-// Money is added up in cents (whole numbers), so rounding errors can't happen.
 function totalCents(orders: BillOrder[]) {
   let cents = 0;
   for (const order of orders) {
-    for (const line of order.items) cents += Math.round(Number(line.priceAtOrder) * 100) * line.quantity;
+    for (const line of order.items) cents += centsOf(line.priceAtOrder) * line.quantity;
   }
   return cents;
-}
-
-const fromCents = (cents: number) => (cents / 100).toFixed(2);
-
-// "1500" or "1500.50" (or a number) -> cents. Anything else -> null.
-function toCents(value: unknown) {
-  const text = String(value ?? "").trim();
-  if (!/^\d{1,8}(\.\d{1,2})?$/.test(text)) return null;
-  return Math.round(Number(text) * 100);
 }
 
 // Every bill waiting to be paid: one per table, and one per served takeaway order.

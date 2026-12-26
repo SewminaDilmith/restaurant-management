@@ -124,3 +124,35 @@ export type Payment = {
   takenBy: { name: string | null; email: string }
   orders: Omit<Order, 'createdBy'>[]
 }
+
+export type DayClose = {
+  id: number
+  day: string
+  totalSales: string
+  billCount: number
+  cashExpected: string
+  cashCounted: string
+  difference: string // counted - expected; negative = short
+  closedAt: string
+  closedBy: { name: string | null; email: string }
+}
+
+export type DaySummary = {
+  day: string
+  totals: {
+    sales: string
+    bills: number
+    averageBill: string
+    cash: string
+    card: string
+    orders: number
+    cancelledCharged: number
+    cancelledFree: number
+  }
+  byHour: { hour: number; sales: number }[]
+  topItems: { name: string; quantity: number; sales: number }[]
+  byCashier: { name: string; bills: number; sales: string }[]
+  lowStock: { name: string; stock: number }[]
+  openOrders: number
+  closed: DayClose | null
+}
