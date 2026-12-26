@@ -4,6 +4,7 @@ import { requireAuth, requireRole } from "../auth.js";
 import { prisma } from "../db.js";
 import type { OrderStatus, Prisma, Role } from "../generated/prisma/client.js";
 import { HttpError } from "../httpError.js";
+import { broadcast } from "../live.js";
 
 export const ordersRouter = Router();
 
@@ -112,6 +113,8 @@ ordersRouter.post("/", requireRole("CASHIER"), async (req, res) => {
     });
   }, TRANSACTION_LIMITS);
 
+  broadcast("orders");
+  broadcast("menu"); // stock went down
   res.status(201).json(order);
 });
 
@@ -132,6 +135,7 @@ ordersRouter.post("/:id/status", async (req, res) => {
   const updated = await prisma.order.updateMany({ where: { id, status: move.from }, data: { status: move.to } });
   if (updated.count === 0) throw new HttpError(409, "This order was just changed by someone else. Refresh.");
 
+  broadcast("orders");
   res.json(await prisma.order.findUnique({ where: { id }, include: orderDetails }));
 });
 
@@ -170,5 +174,7 @@ ordersRouter.post("/:id/cancel", requireRole("CASHIER"), async (req, res) => {
     return tx.order.findUnique({ where: { id }, include: orderDetails });
   }, TRANSACTION_LIMITS);
 
+  broadcast("orders");
+  if (!cancelled?.chargeable) broadcast("menu"); // stock was given back
   res.json(cancelled);
 });

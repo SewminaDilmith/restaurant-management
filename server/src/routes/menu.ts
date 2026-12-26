@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireAuth, requireRole } from "../auth.js";
 import { prisma } from "../db.js";
 import { Category } from "../generated/prisma/client.js";
+import { broadcast } from "../live.js";
 
 export const menuRouter = Router();
 
@@ -70,6 +71,7 @@ menuRouter.post("/", requireRole("ADMIN"), async (req, res) => {
       lowStockAt,
     },
   });
+  broadcast("menu");
   res.status(201).json(item);
 });
 
@@ -108,6 +110,7 @@ menuRouter.patch("/:id", requireRole("ADMIN"), async (req, res) => {
       description: description !== undefined ? String(description).trim() || null : undefined,
     },
   });
+  broadcast("menu");
   res.json(item);
 });
 
@@ -132,5 +135,6 @@ menuRouter.post("/:id/restock", requireRole("ADMIN"), async (req, res) => {
     where: { id },
     data: { stock: { increment: amount } },
   });
+  broadcast("menu");
   res.json(item);
 });

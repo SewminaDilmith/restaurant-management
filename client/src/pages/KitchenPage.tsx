@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api.ts'
+import { useLiveUpdates } from '../live.ts'
 import { dayRange, minutesAgo, todayString } from '../time.ts'
 import { orderPlace } from '../types.ts'
 import type { Order, OrderStatus } from '../types.ts'
@@ -10,6 +11,8 @@ export function KitchenPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [cancelled, setCancelled] = useState<Order[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [freshIds, setFreshIds] = useState<number[]>([])
+  const seenIds = useRef<Set<number> | null>(null) // null until the first load
   const [refreshKey, setRefreshKey] = useState(0)
   const reload = useCallback(() => setRefreshKey((k) => k + 1), [])
 
@@ -23,6 +26,10 @@ export function KitchenPage() {
       api<Order[]>(`/api/orders?status=CANCELLED&from=${encodeURIComponent(from)}`),
     ])
       .then(([open, stopped]) => {
+        // Orders we haven't seen before get a short highlight (not on the first load).
+        const seen = seenIds.current
+        setFreshIds(seen ? open.filter((o) => !seen.has(o.id)).map((o) => o.id) : [])
+        seenIds.current = new Set(open.map((o) => o.id))
         setOrders(open)
         setCancelled(stopped.filter((o) => o.cancelledAt && new Date(o.cancelledAt).getTime() >= since))
         setError(null)
@@ -30,11 +37,8 @@ export function KitchenPage() {
       .catch((err: Error) => setError(err.message))
   }, [refreshKey])
 
-  // Check for new orders every 10 seconds (step 6 will make this instant).
-  useEffect(() => {
-    const timer = setInterval(reload, 10_000)
-    return () => clearInterval(timer)
-  }, [reload])
+  // Reload the moment an order is placed, moved or cancelled.
+  useLiveUpdates(['orders'], reload)
 
   async function move(order: Order, status: OrderStatus) {
     try {
@@ -76,7 +80,10 @@ export function KitchenPage() {
       {queue.length === 0 && <p className="muted">No orders waiting. 🎉</p>}
       <div className="order-cards">
         {queue.map((order) => (
-          <div key={order.id} className={`order-card status-${order.status.toLowerCase()}`}>
+          <div
+            key={order.id}
+            className={`order-card status-${order.status.toLowerCase()}${freshIds.includes(order.id) ? ' fresh' : ''}`}
+          >
             <div className="row">
               <strong>
                 #{order.id} · {orderPlace(order)}

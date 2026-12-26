@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../api.ts'
+import { useLiveUpdates } from '../live.ts'
 import { useAuth } from '../auth.tsx'
 import { LowStockBanner } from '../components/LowStockBanner.tsx'
 import { StockBadge } from '../components/StockBadge.tsx'
@@ -13,10 +14,15 @@ export function MenuPage() {
   const { staff } = useAuth()
   const [items, setItems] = useState<MenuItem[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
+  const reload = useCallback(() => setRefreshKey((k) => k + 1), [])
 
   useEffect(() => {
     api<MenuItem[]>('/api/menu').then(setItems).catch((err: Error) => setError(err.message))
-  }, [])
+  }, [refreshKey])
+
+  // Stock changes with every order, so keep the list (and low-stock banner) live.
+  useLiveUpdates(['menu'], reload)
 
   // Put a changed item back into the list (or add a new one).
   function saveItem(item: MenuItem) {
