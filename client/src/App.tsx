@@ -7,6 +7,7 @@ import { LoginPage } from './pages/LoginPage.tsx'
 import { MenuPage } from './pages/MenuPage.tsx'
 import { CashierPage, KitchenPage } from './pages/PlaceholderPages.tsx'
 import { StaffPage } from './pages/StaffPage.tsx'
+import { TablesPage } from './pages/TablesPage.tsx'
 
 // After login, send each person to their own start page.
 function HomeRedirect() {
@@ -43,6 +44,14 @@ function App() {
           element={
             <RequireRole roles={['KITCHEN']}>
               <KitchenPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="tables"
+          element={
+            <RequireRole roles={['CASHIER']}>
+              <TablesPage />
             </RequireRole>
           }
         />

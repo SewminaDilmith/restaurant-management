@@ -32,5 +32,19 @@ for (const item of sampleMenu) {
   }
 }
 
-console.log(`Seed done: added ${added} item(s), skipped ${sampleMenu.length - added}.`);
+console.log(`Menu: added ${added} item(s), skipped ${sampleMenu.length - added}.`);
+
+// Tables 1-8 with different sizes.
+const sampleTables = [2, 2, 4, 4, 4, 6, 6, 8];
+let tablesAdded = 0;
+for (const [index, seats] of sampleTables.entries()) {
+  const number = index + 1;
+  const existing = await prisma.restaurantTable.findUnique({ where: { number } });
+  if (!existing) {
+    await prisma.restaurantTable.create({ data: { number, seats } });
+    tablesAdded++;
+  }
+}
+console.log(`Tables: added ${tablesAdded}, skipped ${sampleTables.length - tablesAdded}.`);
+
 await prisma.$disconnect();

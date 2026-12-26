@@ -35,3 +35,29 @@ export function isOrderable(item: MenuItem) {
 export function isLowStock(item: MenuItem) {
   return item.isAvailable && item.stock > 0 && item.stock <= item.lowStockAt
 }
+
+export type TableStatus = 'FREE' | 'RESERVED' | 'OCCUPIED'
+
+export type ReservationStatus = 'BOOKED' | 'SEATED' | 'CANCELLED' | 'NO_SHOW'
+
+export type Reservation = {
+  id: number
+  tableId: number
+  customerName: string
+  phone: string
+  partySize: number
+  startsAt: string
+  durationMin: number
+  status: ReservationStatus
+  table?: { number: number; seats: number }
+}
+
+export type RestaurantTable = {
+  id: number
+  number: number
+  seats: number
+  isOccupied: boolean
+  isActive: boolean
+  status: TableStatus
+  upcoming: Reservation | null
+}

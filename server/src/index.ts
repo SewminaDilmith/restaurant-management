@@ -6,9 +6,12 @@ import { fileURLToPath } from "node:url";
 import { ensureFirstAdmin } from "./auth.js";
 import { config } from "./config.js";
 import { prisma } from "./db.js";
+import { HttpError } from "./httpError.js";
 import { authRouter } from "./routes/auth.js";
 import { menuRouter } from "./routes/menu.js";
+import { reservationsRouter } from "./routes/reservations.js";
 import { staffRouter } from "./routes/staff.js";
+import { tablesRouter } from "./routes/tables.js";
 
 const app = express();
 
@@ -29,6 +32,8 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/staff", staffRouter);
 app.use("/api/menu", menuRouter);
+app.use("/api/tables", tablesRouter);
+app.use("/api/reservations", reservationsRouter);
 
 // Unknown API URLs get a JSON 404 instead of the React page.
 app.use("/api", (_req, res) => {
@@ -49,8 +54,13 @@ if (config.isProduction) {
   });
 }
 
-// Last stop for unexpected errors: log them, and don't leak details to the browser.
+// Last stop for errors. HttpErrors are expected (bad input, conflicts) and their
+// message is shown to the user. Anything else is logged, and details stay hidden.
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (error instanceof HttpError) {
+    res.status(error.status).json({ error: error.message });
+    return;
+  }
   console.error(error);
   res.status(500).json({ error: "Something went wrong on the server" });
 });
