@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireAuth, requireRole } from "../auth.js";
 import { prisma } from "../db.js";
 import { Category } from "../generated/prisma/client.js";
+import { readId } from "../httpError.js";
 import { broadcast } from "../live.js";
 
 export const menuRouter = Router();
@@ -77,7 +78,7 @@ menuRouter.post("/", requireRole("ADMIN"), async (req, res) => {
 
 // Edit any of: price, stock, lowStockAt, isAvailable, description, category.
 menuRouter.patch("/:id", requireRole("ADMIN"), async (req, res) => {
-  const id = Number(req.params.id);
+  const id = readId(req.params.id, "Menu item");
   const { price, stock, lowStockAt, isAvailable, description, category } = req.body ?? {};
 
   const error =
@@ -117,7 +118,7 @@ menuRouter.patch("/:id", requireRole("ADMIN"), async (req, res) => {
 // Add portions. "increment" happens inside the database, so two restocks
 // at the same moment can't overwrite each other.
 menuRouter.post("/:id/restock", requireRole("ADMIN"), async (req, res) => {
-  const id = Number(req.params.id);
+  const id = readId(req.params.id, "Menu item");
   const amount = req.body?.amount;
 
   if (!Number.isInteger(amount) || amount <= 0) {

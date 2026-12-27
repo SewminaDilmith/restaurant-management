@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireAuth, requireRole } from "../auth.js";
 import { prisma } from "../db.js";
 import { Role } from "../generated/prisma/client.js";
+import { readId } from "../httpError.js";
 
 export const staffRouter = Router();
 
@@ -44,7 +45,7 @@ staffRouter.post("/", async (req, res) => {
 
 // Change someone's role, or turn their access on/off.
 staffRouter.patch("/:id", async (req, res) => {
-  const id = Number(req.params.id);
+  const id = readId(req.params.id, "Staff member");
   const { role, active } = req.body ?? {};
 
   if (role !== undefined && !isRole(role)) {
