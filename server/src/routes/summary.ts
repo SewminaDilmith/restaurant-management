@@ -171,3 +171,13 @@ summaryRouter.post("/close", async (req, res) => {
 
   res.status(201).json(closed);
 });
+
+// Reopen a day that was closed by mistake (admins only). Body: { day: "2026-12-26" }
+// This removes the close record, so orders and payments are allowed again
+// and the day can be closed again later with a fresh cash count.
+summaryRouter.post("/reopen", requireRole("ADMIN"), async (req, res) => {
+  const day = String(req.body?.day ?? "");
+  const deleted = await prisma.dayClose.deleteMany({ where: { day } });
+  if (deleted.count === 0) throw new HttpError(404, "This day is not closed");
+  res.json({ ok: true, day });
+});
