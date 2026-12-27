@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { requireAuth, requireRole } from "../auth.js";
-import { findClash, lockTable } from "../booking.js";
+import { busyWithGuests, findClash, lockTable } from "../booking.js";
 import { prisma } from "../db.js";
-import { HttpError } from "../httpError.js";
+import { HttpError, readId } from "../httpError.js";
 
 export const reservationsRouter = Router();
 
@@ -62,6 +62,9 @@ reservationsRouter.post("/", async (req, res) => {
     if (partySize > table.seats) {
       throw new HttpError(400, `Table ${table.number} only has ${table.seats} seats`);
     }
+    if (busyWithGuests(table, start)) {
+      throw new HttpError(409, `Table ${table.number} has guests now. Book it for later, or choose another table.`);
+    }
 
     const clash = await findClash(tx, tableId, start, end);
     if (clash) {
@@ -79,7 +82,7 @@ reservationsRouter.post("/", async (req, res) => {
 
 // Guest arrived: mark the booking as seated and the table as occupied.
 reservationsRouter.post("/:id/seat", async (req, res) => {
-  const id = Number(req.params.id);
+  const id = readId(req.params.id, "Reservation");
   const reservation = await prisma.reservation.findUnique({ where: { id } });
   if (!reservation) {
     res.status(404).json({ error: "Reservation not found" });
@@ -109,7 +112,7 @@ for (const [path, status] of [
   ["no-show", "NO_SHOW"],
 ] as const) {
   reservationsRouter.post(`/:id/${path}`, async (req, res) => {
-    const id = Number(req.params.id);
+    const id = readId(req.params.id, "Reservation");
     const reservation = await prisma.reservation.findUnique({ where: { id } });
     if (!reservation) {
       res.status(404).json({ error: "Reservation not found" });

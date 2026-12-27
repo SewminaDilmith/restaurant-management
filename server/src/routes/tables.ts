@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { requireAuth, requireRole } from "../auth.js";
-import { findClash, lockTable, tableStatus, upcomingBooking } from "../booking.js";
+import { busyWithGuests, findClash, lockTable, tableStatus, upcomingBooking } from "../booking.js";
 import { prisma } from "../db.js";
-import { HttpError } from "../httpError.js";
+import { HttpError, readId } from "../httpError.js";
 
 export const tablesRouter = Router();
 
@@ -55,6 +55,7 @@ tablesRouter.get("/available", async (req, res) => {
   const free = [];
   for (const table of tables) {
     // Reading without a lock is fine here: the real check happens again when booking.
+    if (busyWithGuests(table, start)) continue;
     if (!(await findClash(prisma, table.id, start, end))) free.push(table);
   }
   res.json(free);
@@ -62,7 +63,7 @@ tablesRouter.get("/available", async (req, res) => {
 
 // Seat a walk-in guest.
 tablesRouter.post("/:id/seat", async (req, res) => {
-  const id = Number(req.params.id);
+  const id = readId(req.params.id, "Table");
 
   const table = await prisma.$transaction(async (tx) => {
     await lockTable(tx, id);
@@ -84,7 +85,7 @@ tablesRouter.post("/:id/seat", async (req, res) => {
 
 // Guests left (later, payment will do this automatically).
 tablesRouter.post("/:id/free", async (req, res) => {
-  const id = Number(req.params.id);
+  const id = readId(req.params.id, "Table");
   const table = await prisma.restaurantTable.findUnique({ where: { id } });
   if (!table) {
     res.status(404).json({ error: "Table not found" });
@@ -127,7 +128,7 @@ tablesRouter.post("/", requireRole("ADMIN"), async (req, res) => {
 });
 
 tablesRouter.patch("/:id", requireRole("ADMIN"), async (req, res) => {
-  const id = Number(req.params.id);
+  const id = readId(req.params.id, "Table");
   const { seats, isActive } = req.body ?? {};
 
   if (seats !== undefined && (!Number.isInteger(seats) || seats < 1 || seats > 30)) {

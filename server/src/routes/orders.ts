@@ -3,7 +3,7 @@ import type { Request } from "express";
 import { requireAuth, requireRole } from "../auth.js";
 import { prisma } from "../db.js";
 import type { OrderStatus, Prisma, Role } from "../generated/prisma/client.js";
-import { HttpError } from "../httpError.js";
+import { HttpError, readId } from "../httpError.js";
 import { broadcast } from "../live.js";
 
 export const ordersRouter = Router();
@@ -120,7 +120,7 @@ ordersRouter.post("/", requireRole("CASHIER"), async (req, res) => {
 
 // Move an order along: { status: "COOKING" | "READY" | "SERVED" }
 ordersRouter.post("/:id/status", async (req, res) => {
-  const id = Number(req.params.id);
+  const id = readId(req.params.id, "Order");
   const to = req.body?.status;
 
   const order = await prisma.order.findUnique({ where: { id } });
@@ -142,7 +142,7 @@ ordersRouter.post("/:id/status", async (req, res) => {
 // Cancel. Before cooking: stock goes back, not charged.
 // After cooking started: reason required, stock NOT returned, still charged.
 ordersRouter.post("/:id/cancel", requireRole("CASHIER"), async (req, res) => {
-  const id = Number(req.params.id);
+  const id = readId(req.params.id, "Order");
   const reason = String(req.body?.reason ?? "").trim();
 
   const cancelled = await prisma.$transaction(async (tx) => {
