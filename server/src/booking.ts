@@ -31,6 +31,14 @@ export function tableStatus(table: RestaurantTable, reservations: Reservation[],
   return (upcomingBooking(reservations, now) ? "RESERVED" : "FREE") as TableStatus;
 }
 
+// Guests sitting at a table now are expected to stay this long (same as a booking).
+export const SEATED_STAY_MIN = 90;
+
+// True if guests are at this table now and a booking at `start` would arrive before they leave.
+export function busyWithGuests(table: RestaurantTable, start: Date, now = new Date()) {
+  return table.isOccupied && start.getTime() < now.getTime() + SEATED_STAY_MIN * MINUTE;
+}
+
 // Finds an active booking on this table that clashes with [start, end).
 // Must be called inside a transaction that has locked the table row (see lockTable).
 export async function findClash(
