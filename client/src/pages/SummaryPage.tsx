@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api } from '../api.ts'
+import { useAuth } from '../auth.tsx'
 import { useLiveUpdates } from '../live.ts'
 import { formatLKR } from '../money.ts'
 import { dayRange, formatTime, todayString } from '../time.ts'
@@ -158,7 +159,7 @@ function SummaryView({ summary, onClosed }: { summary: DaySummary; onClosed: () 
 
       <h3>Close the day</h3>
       {summary.closed ? (
-        <ClosedInfo close={summary.closed} />
+        <ClosedInfo close={summary.closed} onReopened={onClosed} />
       ) : (
         <CloseDayForm summary={summary} onClosed={onClosed} />
       )}
@@ -176,8 +177,23 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
   )
 }
 
-function ClosedInfo({ close }: { close: DayClose }) {
+function ClosedInfo({ close, onReopened }: { close: DayClose; onReopened: () => void }) {
+  const { staff: me } = useAuth()
+  const [error, setError] = useState<string | null>(null)
   const diff = Number(close.difference)
+
+  // Admins only: undo a close made by mistake.
+  async function reopen() {
+    if (!window.confirm(`Reopen ${close.day}? Orders and payments will be allowed again, and the day must be closed again later.`)) return
+    setError(null)
+    try {
+      await api('/api/summary/reopen', { method: 'POST', body: JSON.stringify({ day: close.day }) })
+      onReopened()
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+
   return (
     <div className="chart-card">
       <p>
@@ -199,6 +215,12 @@ function ClosedInfo({ close }: { close: DayClose }) {
           </strong>
         </li>
       </ul>
+      {me?.role === 'ADMIN' && (
+        <p>
+          <button onClick={reopen}>Reopen day</button>
+          {error && <span className="error"> {error}</span>}
+        </p>
+      )}
     </div>
   )
 }
