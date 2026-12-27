@@ -20,7 +20,12 @@ function readDay(source: Record<string, unknown>) {
   const from = new Date(String(source.from));
   const to = new Date(String(source.to));
   const hours = (to.getTime() - from.getTime()) / HOUR_MS;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(hours) || hours < 23 || hours > 25) {
+  // The shape check alone lets "2026-13-99" through, so also check it's a real calendar date.
+  // (e.g. "2026-02-30" becomes 2 March, and "2026-13-01" is not a date at all).
+  const date = new Date(`${day}T00:00:00Z`);
+  const realDate =
+    /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day);
+  if (!realDate || Number.isNaN(hours) || hours < 23 || hours > 25) {
     throw new HttpError(400, "Please choose a valid day");
   }
   return { day, from, to };
