@@ -68,6 +68,13 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     res.status(error.status).json({ error: error.message });
     return;
   }
+  // Errors from express.json() when it can't read the body: broken JSON (400)
+  // or a body that is too big (413). They're the client's fault, not a server crash.
+  const status = (error as { status?: unknown }).status;
+  if (typeof status === "number" && status >= 400 && status < 500) {
+    res.status(status).json({ error: status === 413 ? "The request is too large" : "The request body could not be read" });
+    return;
+  }
   console.error(error);
   res.status(500).json({ error: "Something went wrong on the server" });
 });
