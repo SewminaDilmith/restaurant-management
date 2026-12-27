@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { Request } from "express";
 import { requireAuth, requireRole } from "../auth.js";
+import { assertDayOpen } from "../closedDay.js";
 import { prisma } from "../db.js";
 import type { OrderStatus, Prisma, Role } from "../generated/prisma/client.js";
 import { HttpError, readId } from "../httpError.js";
@@ -71,6 +72,7 @@ ordersRouter.post("/", requireRole("CASHIER"), async (req, res) => {
   }
 
   const order = await prisma.$transaction(async (tx) => {
+    await assertDayOpen(tx);
     if (tableId !== null) {
       const table = await tx.restaurantTable.findUnique({ where: { id: tableId } });
       if (!table || !table.isActive) throw new HttpError(404, "Table not found");

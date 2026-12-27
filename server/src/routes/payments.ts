@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAuth, requireRole } from "../auth.js";
 import { lockTable } from "../booking.js";
+import { assertDayOpen } from "../closedDay.js";
 import { prisma } from "../db.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { HttpError } from "../httpError.js";
@@ -94,6 +95,7 @@ paymentsRouter.post("/", async (req, res) => {
   if (method === "CASH" && givenCents === null) throw new HttpError(400, "Enter the cash amount received, e.g. 2000");
 
   const payment = await prisma.$transaction(async (tx) => {
+    await assertDayOpen(tx);
     let orders: BillOrder[];
 
     if (Number.isInteger(tableId)) {
